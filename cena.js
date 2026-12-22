@@ -115,24 +115,45 @@
     })),
     // 7 · o site
     { fundo: CASO.branca, lado: -1, tam: [5.2, 3.3], veu: 0, mov: [0, 0, 0, 1], incl: [0.05, -0.3], img: 'integrall', dados: mosaico() },
-    { // 8 · três departamentos
-      fundo: CASO.azul, tam: [6.3, 3.9], veu: 0, mov: [0, 0, 0, 0], incl: [0.32, -0.55],
+    { // 8 · um site montado em camadas: janela, conteúdo, cartões e a versão de celular na frente
+      fundo: CARBONO, tam: [5.9, 3.9], veu: 0, mov: [0, 0, 0, 0], incl: [0.16, -0.52],
+      dados: (() => {
+        const M = 0.18, claro = mistura(BRANCA, CARBONO, 0.28);
+        const celular = (c, l) => (c === 0 || c === 5 || l === 0 || l === 10 ? TINTA : l < 5 ? ROSA : l === 7 ? CANARIO : BRANCA);
+        // [coluna, linha, largura, altura, profundidade, cor]
+        const blocos = [
+          [0, 0, 30, 2, 0, claro], [1, 0.5, 1, 1, 0.12, ROSA], [2.4, 0.5, 1, 1, 0.12, CANARIO], [3.8, 0.5, 1, 1, 0.12, VERDE],
+          [0, 2, 30, 17, 0, BRANCA],
+          [2, 4, 12, 2, 0.3, CARBONO], [2, 6.6, 9, 1, 0.3, claro], [2, 8.6, 6, 2, 0.5, CANARIO],
+          [16, 3.5, 12, 8, 0.45, AZUL],
+          [2, 13, 8, 5, 0.65, ROSA], [11, 13, 8, 5, 0.65, VERDE], [20, 13, 8, 5, 0.65, CANARIO],
+          [26, 9.5, 6, 11, 1.35, celular]
+        ];
+        const pecas = blocos.flatMap(([x, y, w, h, z, c]) => Array.from({ length: w * h }, (_, k) => {
+          const col = k % w, lin = Math.floor(k / w);
+          return { p: [(x + col - 14.5) * M, (9 - y - lin) * M, z], t: [M * 1.004, M * 1.004], c: typeof c === 'function' ? c(col, lin) : c };
+        }));
+        return formar(i => pecas[i] || { p: [0, 0, 0], t: [0, 0], c: BRANCA });
+      })()
+    },
+    { // 9 · três departamentos
+      fundo: CASO.azul, lado: -1, tam: [6.3, 3.9], veu: 0, mov: [0, 0, 0, 0], incl: [0.32, -0.55],
       dados: formar(i => {
         const g = Math.floor(i / 300), k = i % 300;
         const x = k % 5, y = Math.floor(k / 5) % 6, z = Math.floor(k / 30);
         return { p: [(g - 1) * 1.95 + (x - 2) * 0.31, (y - 2.5) * 0.43, (4.5 - z) * 0.2], t: [0.27, 0.38], c: [BRANCA, CARBONO, CANARIO][g] };
       })
     },
-    { // 9 · a fila: pilhas tortas de pendências
-      fundo: CASO.canario, lado: -1, tam: [6, 4.3], veu: 0, mov: [0, 0, 0, 0], incl: [0.36, -0.4],
+    { // 10 · a fila: pilhas tortas de pendências
+      fundo: CASO.canario, tam: [6, 4.3], veu: 0, mov: [0, 0, 0, 0], incl: [0.36, -0.4],
       dados: pilhas([120, 205, 95, 230, 150, 100], 0.016, 1, i => (coresSoltas[i] === CANARIO ? BRANCA : coresSoltas[i]))
     },
-    { // 10 · o fluxo: pilhas alinhadas e cada vez menores (ilustração, não é gráfico de dados)
-      fundo: CASO.canario, lado: -1, tam: [6, 4.3], veu: 0, mov: [0, 0, 0, 0], incl: [0.36, -0.4],
+    { // 11 · o fluxo: pilhas alinhadas e cada vez menores (ilustração, não é gráfico de dados)
+      fundo: CASO.canario, tam: [6, 4.3], veu: 0, mov: [0, 0, 0, 0], incl: [0.36, -0.4],
       dados: pilhas([250, 205, 165, 130, 90, 60], 0.0145, 0, i => (i % 16 < 3 ? CARBONO : BRANCA))
     },
-    { // 11 · o caminho do cliente: cinco etapas ligadas, do primeiro contato ao fechamento
-      fundo: CASO.branca, tam: [6.2, 3], veu: 0, mov: [0, 0, 0, 0], incl: [0.52, -0.3],
+    { // 12 · o caminho do cliente: cinco etapas ligadas, do primeiro contato ao fechamento
+      fundo: CASO.branca, lado: -1, tam: [6.2, 3], veu: 0, mov: [0, 0, 0, 0], incl: [0.52, -0.3],
       dados: formar(i => {
         const trilha = t => [(t - 0.5) * 5.4, Math.sin(t * 6.283) * 1.25];
         if (i < 500) { // as etapas
@@ -147,7 +168,7 @@
         };
       })
     },
-    { // 12 · ponta a ponta: de um lado o problema solto, do outro a entrega em ordem
+    { // 13 · ponta a ponta: de um lado o problema solto, do outro a entrega em ordem
       fundo: CASO.verde, inteira: 'faixa', veu: 0, mov: [0, 0, 0, 0], incl: [0.16, 0],
       dados: formar(i => {
         const n = i % 5, t = Math.floor(i / 5) / 179, solto = Math.pow(Math.max(0, 1 - t * 1.7), 1.3);
@@ -160,7 +181,7 @@
         };
       })
     },
-    { // 13 · o mesmo giro do início, agora em ordem
+    { // 14 · o mesmo giro do início, agora em ordem
       fundo: CARBONO, inteira: 'anel', veu: aj.veu, mov: [0.09, 0, 0, 0], incl: [0.34, 0],
       dados: formar(i => {
         const n = i % 5, a = (Math.floor(i / 5) / 180) * 6.283;
@@ -393,7 +414,7 @@
       1 - (t.getBoundingClientRect().top - t.parentElement.getBoundingClientRect().top) / alt);
     const praticas = document.querySelector('.praticas');
     fimDoTexto = ALTURA * (0.5 - (praticas.getBoundingClientRect().bottom - praticas.parentElement.getBoundingClientRect().top) / alt);
-    FORMAS.forEach((f, i) => { f.texto = texto[i > 11 ? 1 : 0]; });
+    FORMAS.forEach((f, i) => { f.texto = texto[i >= FORMAS.length - 2 ? 1 : 0]; });
     const altura = px => ALTURA * (0.5 - px / alt);
     for (const p of palcos) {
       const bloco = p.querySelector('.texto');
